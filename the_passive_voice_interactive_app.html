@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>受動態マスター | The Passive Voice</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Noto Sans JP -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', 'Noto Sans JP', sans-serif;
+            background-color: #f8fafc;
+        }
+        /* Custom styling for smooth word chip transitions */
+        .word-chip {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .word-chip:active {
+            transform: scale(0.95);
+        }
+        /* Custom slider styling */
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #4f46e5;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        /* Hide scrollbar for horizontal tabs */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Top Sticky Header & Audio Speed Control -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <!-- Title -->
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-md shadow-indigo-200">
+                        <i class="fa-solid fa-language text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-extrabold text-slate-900 leading-tight">The Passive Voice</h1>
+                        <p class="text-xs font-medium text-indigo-600">受動態マスター（中3〜高1向け）</p>
+                    </div>
+                </div>
+                <!-- Progress Badge (Mobile) -->
+                <div class="sm:hidden bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span id="score-mobile">0 / 16</span>
+                </div>
+            </div>
+
+            <!-- Controls: Speed Slider & Progress (Desktop) -->
+            <div class="flex items-center justify-between sm:justify-end gap-4 bg-slate-50 sm:bg-transparent px-3 py-2 sm:p-0 rounded-xl border sm:border-0 border-slate-200">
+                <div class="flex items-center gap-2.5 flex-1 sm:flex-initial">
+                    <i class="fa-solid fa-gauge-high text-indigo-500 text-sm"></i>
+                    <label for="speed-slider" class="text-xs font-bold text-slate-600 whitespace-nowrap">
+                        音声速度: <span id="speed-value" class="text-indigo-600 font-extrabold">1.0x</span>
+                    </label>
+                    <input id="speed-slider" type="range" min="0.5" max="1.5" step="0.1" value="1.0"
+                        class="w-24 sm:w-28 h-2 bg-slate-200 rounded-lg appearance-none cursor-pointer accent-indigo-600">
+                </div>
+
+                <!-- Progress Badge (Desktop) -->
+                <div class="hidden sm:flex bg-emerald-50 text-emerald-700 border border-emerald-200 px-3.5 py-1.5 rounded-full text-xs font-bold items-center gap-1.5">
+                    <i class="fa-solid fa-trophy"></i>
+                    <span id="score-desktop">0 / 16 完了</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="max-w-4xl mx-auto px-4 border-t border-slate-100">
+            <nav class="flex gap-2 overflow-x-auto no-scrollbar py-2" id="tabs-container">
+                <!-- Tabs injected by JS -->
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="max-w-4xl mx-auto w-full px-4 py-6 flex-1 space-y-6">
+        
+        <!-- Dynamic Grammar Explanation Banner -->
+        <section id="grammar-guide" class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <!-- Populated dynamically by JS -->
+        </section>
+
+        <!-- Example Card -->
+        <section id="example-section" class="bg-indigo-50/70 rounded-2xl border border-indigo-100 p-4 sm:p-5">
+            <!-- Populated dynamically by JS -->
+        </section>
+
+        <!-- Problems List -->
+        <section id="problems-container" class="space-y-5">
+            <!-- Populated dynamically by JS -->
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-slate-200 py-5 mt-8">
+        <div class="max-w-4xl mx-auto px-4 text-center text-xs text-slate-500 space-y-1">
+            <p class="font-medium text-slate-600">🔊 音声はブラウザの読み上げ機能（Web Speech API）を使用しています。</p>
+            <p>Audio uses your device's built-in English voice. Best experienced in Chrome, Safari, or Edge.</p>
+        </div>
+    </footer>
+
+    <!-- Toast Notification for Feedback (No alert() used) -->
+    <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-xl font-bold text-sm text-white transition-all duration-300 opacity-0 pointer-events-none translate-y-4 flex items-center gap-2">
+        <i id="toast-icon" class="fa-solid fa-circle-check"></i>
+        <span id="toast-message"></span>
+    </div>
+
+    <!-- App Logic -->
+    <script>
+        // ==========================================
+        // DATA: Grammar Guides & All 16 Problems
+        // ==========================================
+        const TENSES_DATA = [
+            {
+                id: 'present',
+                tabLabel: '① 現在 (Present)',
+                badgeColor: 'bg-blue-600',
+                title: '現在形の受動態 (Present Passive)',
+                subtitle: '「〜される」「〜されている」',
+                formula: '<span class="text-blue-600 font-bold">目的語 (Object)</span> + <span class="bg-amber-100 text-amber-800 px-1.5 py-0.5 rounded font-bold">am / is / are</span> + <span class="text-emerald-600 font-bold">過去分詞</span> + <span class="text-slate-500">(by 〜)</span>',
+                easyExplanation: `
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li><i class="fa-solid fa-1 text-indigo-500 mr-1.5"></i><strong>主語を入れ替える！</strong> 能動態（普通の文）の後ろにある「目的語（〜を）」を先頭（主語）に持ってきます。</li>
+                        <li><i class="fa-solid fa-2 text-indigo-500 mr-1.5"></i><strong>be動詞を選ぶ！</strong> 新しい主語が I なら <b>am</b>、1つ（単数）なら <b>is</b>、2つ以上（複数）なら <b>are</b> を使います。</li>
+                        <li><i class="fa-solid fa-3 text-indigo-500 mr-1.5"></i><strong>動詞を「過去分詞」にする！</strong> play → played、eat → eaten のように変えます。</li>
+                        <li><i class="fa-solid fa-lightbulb text-amber-500 mr-1.5"></i><strong>ワンポイント：</strong>「〜によって」は <b>by + 人（目的格）</b> を付けますが、誰がやったか言わなくても分かる時は省略することもよくあります。</li>
+                    </ul>
+                `,
+                example: {
+                    activeEn: 'Ms. Hopkins invites me to dinner.',
+                    activeJa: 'ホプキンス先生は私を夕食に招待します。',
+                    passiveEn: 'I am invited to dinner by Ms. Hopkins.',
+                    passiveJa: '私はホプキンス先生に夕食に招待されます。',
+                    note: '目的語の "me" が主語になるので "I" に変わります！'
+                },
+                problems: [
+                    {
+                        id: 'p1',
+                        activeEn: 'They play baseball every day.',
+                        activeJa: '彼らは毎日野球をします。',
+                        chunks: ['Every day', 'baseball', 'is played', 'by them'],
+                        correctOrder: ['Every day', 'baseball', 'is played', 'by them'],
+                        altOrders: [['Baseball', 'is played', 'by them', 'every day']],
+                        passiveEn: 'Every day baseball is played by them.',
+                        passiveJa: '毎日、野球は彼らによってされています。',
+                        suffix: '.',
+                        hint: '「毎日（Every day）」を文頭に置くと、元のプリントの番号通りになります。'
+                    },
+                    {
+                        id: 'p2',
+                        activeEn: 'We eat lunch in school.',
+                        activeJa: '私たちは学校で昼食を食べます。',
+                        chunks: ['by us', 'in school', 'Lunch', 'is eaten'],
+                        correctOrder: ['Lunch', 'is eaten', 'by us', 'in school'],
+                        altOrders: [['Lunch', 'is eaten', 'in school', 'by us']],
+                        passiveEn: 'Lunch is eaten by us in school.',
+                        passiveJa: '昼食は学校で私たちによって食べられています。',
+                        suffix: '.',
+                        hint: '主語「Lunch（昼食）」＋「is eaten（食べられる）」から始めよう！'
+                    },
+                    {
+                        id: 'p3',
+                        activeEn: 'The store sells comic books.',
+                        activeJa: 'その店は漫画を売っています。',
+                        chunks: ['by the store', 'are', 'Comic books', 'sold'],
+                        correctOrder: ['Comic books', 'are', 'sold', 'by the store'],
+                        passiveEn: 'Comic books are sold by the store.',
+                        passiveJa: '漫画はその店で売られています。',
+                        suffix: '.',
+                        hint: 'comic books は複数形（s が付いている）なので be動詞は are を使います。'
+                    },
+                    {
+                        id: 'p4',
+                        activeEn: 'We study English reluctantly in high school.',
+                        activeJa: '私たちは高校で渋々（不承不承）英語を勉強します。',
+                        chunks: ['is reluctantly', 'by us', 'studied', 'English'],
+                        correctOrder: ['English', 'is reluctantly', 'studied', 'by us'],
+                        passiveEn: 'English is reluctantly studied by us in high school.',
+                        passiveJa: '英語は高校で私たちによって渋々勉強されています。',
+                        suffix: ' in high school.',
+                        hint: '副詞 reluctantly（しぶしぶ）は be動詞 と 過去分詞 の間に入ります。'
+                    }
+                ]
+            },
+            {
+                id: 'past',
+                tabLabel: '② 過去 (Past)',
+                badgeColor: 'bg-rose-600',
+                title: '過去形の受動態 (Past Passive)',
+                subtitle: '「〜された」',
+                formula: '<span class="text-blue-600 font-bold">目的語 (Object)</span> + <span class="bg-rose-100 text-rose-800 px-1.5 py-0.5 rounded font-bold">was / were</span> + <span class="text-emerald-600 font-bold">過去分詞</span> + <span class="text-slate-500">(by 〜)</span>',
+                easyExplanation: `
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li><i class="fa-solid fa-1 text-rose-500 mr-1.5"></i><strong>変えるのは be動詞 だけ！</strong> 現在形の am/is/are を過去形の <b>was / were</b> に変えるだけです。</li>
+                        <li><i class="fa-solid fa-2 text-rose-500 mr-1.5"></i><strong>was と were の使い分け：</strong> 主語が I・単数なら <b>was</b>、you・複数なら <b>were</b>。</li>
+                        <li><i class="fa-solid fa-3 text-rose-500 mr-1.5"></i><strong>過去分詞はそのまま！</strong> 元の文が「過去形（ate, sang, brokeなど）」でも、受動態では必ず「過去分詞（eaten, sung, brokenなど）」にします。</li>
+                    </ul>
+                `,
+                example: {
+                    activeEn: 'Ms. Hopkins invited me to dinner.',
+                    activeJa: 'ホプキンス先生は私を夕食に招待しました。',
+                    passiveEn: 'I was invited to dinner by Ms. Hopkins.',
+                    passiveJa: '私はホプキンス先生に夕食に招待されました。',
+                    note: '過去の話なので am が "was" に変わります。'
+                },
+                problems: [
+                    {
+                        id: 'pa1',
+                        activeEn: 'They ate cold ice-cream.',
+                        activeJa: '彼らは冷たいアイスクリームを食べました。',
+                        chunks: ['by them', 'was eaten', 'The cold ice-cream'],
+                        correctOrder: ['The cold ice-cream', 'was eaten', 'by them'],
+                        passiveEn: 'The cold ice-cream was eaten by them.',
+                        passiveJa: 'その冷たいアイスクリームは彼らによって食べられました。',
+                        suffix: '.',
+                        hint: 'ate の過去分詞は eaten。ice-cream は単数扱いなので was eaten。'
+                    },
+                    {
+                        id: 'pa2',
+                        activeEn: 'The bird sang songs in the mornings.',
+                        activeJa: 'その鳥は朝に歌を歌いました。',
+                        chunks: ['Songs', 'by the bird', 'were sung', 'in the morning'],
+                        correctOrder: ['Songs', 'were sung', 'by the bird', 'in the morning'],
+                        altOrders: [['Songs', 'were sung', 'in the morning', 'by the bird']],
+                        passiveEn: 'Songs were sung by the bird in the morning.',
+                        passiveJa: '歌はその鳥によって朝に歌われました。',
+                        suffix: '.',
+                        hint: 'Songs は複数形なので were を使います。sing - sang - sung！'
+                    },
+                    {
+                        id: 'pa3',
+                        activeEn: 'I visited Italy last year.',
+                        activeJa: '私は去年イタリアを訪れました。',
+                        chunks: ['was visited', 'last year', 'Italy', 'by me'],
+                        correctOrder: ['Italy', 'was visited', 'by me', 'last year'],
+                        altOrders: [['Italy', 'was visited', 'last year', 'by me']],
+                        passiveEn: 'Italy was visited by me last year.',
+                        passiveJa: 'イタリアは去年私によって訪れられました。',
+                        suffix: '.',
+                        hint: '「いつ（last year）」は基本的に文の最後に置きます。'
+                    },
+                    {
+                        id: 'pa4',
+                        activeEn: 'My brother broke the computer.',
+                        activeJa: '私の兄（弟）がコンピュータを壊しました。',
+                        chunks: ['by my brother', 'was broken', 'yesterday', 'The computer'],
+                        correctOrder: ['The computer', 'was broken', 'by my brother', 'yesterday'],
+                        altOrders: [['The computer', 'was broken', 'yesterday', 'by my brother']],
+                        passiveEn: 'The computer was broken by my brother yesterday.',
+                        passiveJa: 'そのコンピュータは昨日兄（弟）によって壊されました。',
+                        suffix: '.',
+                        hint: 'break - broke - broken の変化を覚えよう！'
+                    }
+                ]
+            },
+            {
+                id: 'future',
+                tabLabel: '③ 未来 (Future)',
+                badgeColor: 'bg-emerald-600',
+                title: '未来形の受動態 (Future Passive)',
+                subtitle: '「〜されるだろう」「〜される予定だ」',
+                formula: '<span class="text-blue-600 font-bold">目的語 (Object)</span> + <span class="bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">will be</span> + <span class="text-emerald-600 font-bold">過去分詞</span> + <span class="text-slate-500">(by 〜)</span>',
+                easyExplanation: `
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li><i class="fa-solid fa-1 text-emerald-600 mr-1.5"></i><strong>実は一番カンタン！</strong> 未来の <b>will</b> の後ろは動詞の原形が来るので、主語が何であってもずっと <b>will be</b> でOK！</li>
+                        <li><i class="fa-solid fa-2 text-emerald-600 mr-1.5"></i>is や are に変える必要はありません。必ず <b>will + be + 過去分詞</b> の形になります。</li>
+                    </ul>
+                `,
+                example: {
+                    activeEn: 'Ms. Hopkins will invite me to dinner.',
+                    activeJa: 'ホプキンス先生は私を夕食に招待するでしょう。',
+                    passiveEn: 'I will be invited to dinner by Ms. Hopkins.',
+                    passiveJa: '私はホプキンス先生に夕食に招待されるでしょう。',
+                    note: 'will の後ろに原形の "be" を入れるのがポイントです！'
+                },
+                problems: [
+                    {
+                        id: 'f1',
+                        activeEn: 'They will take him to hospital.',
+                        activeJa: '彼らは彼を病院に連れて行くでしょう。',
+                        chunks: ['He', 'to hospital', 'will be taken', 'by them'],
+                        correctOrder: ['He', 'will be taken', 'to hospital', 'by them'],
+                        altOrders: [['He', 'will be taken', 'by them', 'to hospital']],
+                        passiveEn: 'He will be taken to hospital by them.',
+                        passiveJa: '彼は彼らによって病院に連れて行かれるでしょう。',
+                        suffix: '.',
+                        hint: 'take - took - taken。「him」は主語になると「He」に変わります。'
+                    },
+                    {
+                        id: 'f2',
+                        activeEn: 'You will pass the exam next month.',
+                        activeJa: 'あなたは来月試験に合格するでしょう。',
+                        chunks: ['will be passed', 'next month', 'by you', 'The exam'],
+                        correctOrder: ['The exam', 'will be passed', 'by you', 'next month'],
+                        altOrders: [['The exam', 'will be passed', 'next month', 'by you']],
+                        passiveEn: 'The exam will be passed by you next month.',
+                        passiveJa: 'その試験は来月あなたによって合格されるでしょう。',
+                        suffix: '.',
+                        hint: '主語「The exam（試験）」＋「will be passed」からスタート！'
+                    },
+                    {
+                        id: 'f3',
+                        activeEn: 'I will call you after work tonight.',
+                        activeJa: '私は今夜仕事の後にあなたに電話します。',
+                        chunks: ['be called', 'You will', 'by me', 'after work tonight'],
+                        correctOrder: ['You will', 'be called', 'by me', 'after work tonight'],
+                        altOrders: [['You will', 'be called', 'after work tonight', 'by me']],
+                        passiveEn: 'You will be called by me after work tonight.',
+                        passiveJa: 'あなたは今夜仕事の後に私から電話（連絡）されるでしょう。',
+                        suffix: '.',
+                        hint: '「You will」＋「be called（呼ばれる・連絡される）」とつなげよう。'
+                    },
+                    {
+                        id: 'f4',
+                        activeEn: 'They will write letters to their families.',
+                        activeJa: '彼らは家族に手紙を書くでしょう。',
+                        chunks: ['will be written', 'to their families', 'from abroad', 'Letters', 'by them'],
+                        correctOrder: ['Letters', 'will be written', 'to their families', 'from abroad', 'by them'],
+                        altOrders: [
+                            ['Letters', 'will be written', 'by them', 'to their families', 'from abroad'],
+                            ['Letters', 'will be written', 'from abroad', 'to their families', 'by them']
+                        ],
+                        passiveEn: 'Letters will be written to their families from abroad by them.',
+                        passiveJa: '手紙は彼らによって海外から家族宛に書かれるでしょう。',
+                        suffix: '.',
+                        hint: '主語「Letters（手紙）」＋「will be written（書かれるだろう）」から始めよう。'
+                    }
+                ]
+            },
+            {
+                id: 'progressive',
+                tabLabel: '④ 進行形 (Progressive)',
+                badgeColor: 'bg-purple-600',
+                title: '現在進行形の受動態 (Progressive Passive)',
+                subtitle: '「（今まさに）〜されている最中だ」',
+                formula: '<span class="text-blue-600 font-bold">目的語 (Object)</span> + <span class="bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded font-bold">am / is / are + being</span> + <span class="text-emerald-600 font-bold">過去分詞</span>',
+                easyExplanation: `
+                    <ul class="space-y-2 text-sm text-slate-700">
+                        <li><i class="fa-solid fa-1 text-purple-600 mr-1.5"></i><strong>合体技！</strong> 進行形（be + ing）と 受動態（be + 過去分詞）が合体した形です。</li>
+                        <li><i class="fa-solid fa-2 text-purple-600 mr-1.5"></i>真ん中に <b class="text-purple-700">being</b> を入れるのが最大のコツ！</li>
+                        <li><i class="fa-solid fa-3 text-purple-600 mr-1.5"></i>これがあることで「今まさに〜されている最中だ！」というライブ感が出ます。</li>
+                    </ul>
+                `,
+                example: {
+                    activeEn: 'Ms. Hopkins is inviting me to dinner.',
+                    activeJa: 'ホプキンス先生は私を夕食に招待しているところです。',
+                    passiveEn: 'I am being invited to dinner by Ms. Hopkins.',
+                    passiveJa: '私はホプキンス先生に夕食に招待されているところです。',
+                    note: 'am と invited の間に "being" を挟みます！'
+                },
+                problems: [
+                    {
+                        id: 'pr1',
+                        activeEn: 'They are building a new building on the corner.',
+                        activeJa: '彼らは角に新しい建物を建設しています。',
+                        chunks: ['A new building', 'built by them', 'is being', 'on the corner'],
+                        correctOrder: ['A new building', 'is being', 'built by them', 'on the corner'],
+                        altOrders: [['A new building', 'is being', 'on the corner', 'built by them']],
+                        passiveEn: 'A new building is being built by them on the corner.',
+                        passiveJa: '新しい建物が彼らによって角に建設されているところです。',
+                        suffix: '.',
+                        hint: 'is being の後ろに過去分詞 built が続きます。'
+                    },
+                    {
+                        id: 'pr2',
+                        activeEn: 'The police are evacuating people from the city.',
+                        activeJa: '警察は街から人々を避難させています。',
+                        chunks: ['People', 'by the police', 'from the city', 'are being evacuated'],
+                        correctOrder: ['People', 'are being evacuated', 'by the police', 'from the city'],
+                        altOrders: [['People', 'are being evacuated', 'from the city', 'by the police']],
+                        passiveEn: 'People are being evacuated by the police from the city.',
+                        passiveJa: '人々は警察によって街から避難させられているところです。',
+                        suffix: '.',
+                        hint: 'People は複数形なので are being evacuated になります。'
+                    },
+                    {
+                        id: 'pr3',
+                        activeEn: 'They are running a marathon.',
+                        activeJa: '彼らはマラソンを走っています。',
+                        chunks: ['is being', 'by them', 'A marathon', 'run'],
+                        correctOrder: ['A marathon', 'is being', 'run', 'by them'],
+                        passiveEn: 'A marathon is being run by them.',
+                        passiveJa: 'マラソンが彼らによって走られているところです。',
+                        suffix: '.',
+                        hint: 'run は run - ran - run と、原形と過去分詞が同じ形です！'
+                    },
+                    {
+                        id: 'pr4',
+                        activeEn: 'You are doing English homework right now.',
+                        activeJa: 'あなたは今まさに英語の宿題をしています。',
+                        chunks: ['done', 'by you', 'right now', 'Homework is being'],
+                        correctOrder: ['Homework is being', 'done', 'by you', 'right now'],
+                        passiveEn: 'Homework is being done by you right now.',
+                        passiveJa: '宿題は今まさにあなたによってされているところです。',
+                        suffix: '.',
+                        hint: 'do - did - done！今まさにされているので right now を最後に付けます。'
+                    }
+                ]
+            }
+        ];
+
+        // ==========================================
+        // STATE MANAGEMENT
+        // ==========================================
+        let currentTabId = 'present';
+        let speechRate = 1.0;
+        // Stores user's selected chunk indices for each problem: { p1: [0, 2], ... }
+        const userAnswers = {};
+        // Stores solved status: { p1: true, ... }
+        const solvedStatus = {};
+        // Stores whether Japanese hint/meaning of passive answer is revealed
+        const showAnswerHint = {};
+
+        const TOTAL_PROBLEMS = TENSES_DATA.reduce((sum, t) => sum + t.problems.length, 0);
+
+        // ==========================================
+        // AUDIO ENGINE (Web Speech API)
+        // ==========================================
+        function speakText(text, btnElement = null) {
+            if (!('speechSynthesis' in window)) {
+                showToast('お使いのブラウザは音声読み上げに対応していません。', 'error');
+                return;
+            }
+            window.speechSynthesis.cancel(); // Stop any currently playing audio
+
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'en-US';
+            utterance.rate = speechRate;
+
+            // Try to pick a natural English voice if available
+            const voices = window.speechSynthesis.getVoices();
+            const enVoice = voices.find(v => v.lang.startsWith('en-US')) || voices.find(v => v.lang.startsWith('en'));
+            if (enVoice) utterance.voice = enVoice;
+
+            if (btnElement) {
+                btnElement.classList.add('ring-2', 'ring-indigo-400', 'scale-95');
+                utterance.onend = () => btnElement.classList.remove('ring-2', 'ring-indigo-400', 'scale-95');
+                utterance.onerror = () => btnElement.classList.remove('ring-2', 'ring-indigo-400', 'scale-95');
+            }
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Preload voices
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        // ==========================================
+        // UI HELPER FUNCTIONS
+        // ==========================================
+        let toastTimer;
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-message');
+
+            toast.className = `fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-5 py-3 rounded-2xl shadow-xl font-bold text-sm text-white transition-all duration-300 flex items-center gap-2 ${
+                type === 'success' ? 'bg-emerald-600' : type === 'error' ? 'bg-rose-600' : 'bg-indigo-600'
+            }`;
+            icon.className = type === 'success' ? 'fa-solid fa-circle-check' : type === 'error' ? 'fa-solid fa-circle-xmark' : 'fa-solid fa-circle-info';
+            msg.textContent = message;
+
+            // Show
+            requestAnimationFrame(() => {
+                toast.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            });
+
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }, 2600);
+        }
+
+        function updateScoreUI() {
+            const solvedCount = Object.values(solvedStatus).filter(Boolean).length;
+            document.getElementById('score-mobile').textContent = `${solvedCount} / ${TOTAL_PROBLEMS}`;
+            document.getElementById('score-desktop').textContent = `${solvedCount} / ${TOTAL_PROBLEMS} 完了`;
+        }
+
+        // ==========================================
+        // RENDERING FUNCTIONS
+        // ==========================================
+        function renderTabs() {
+            const container = document.getElementById('tabs-container');
+            container.innerHTML = TENSES_DATA.map(tense => {
+                const isActive = tense.id === currentTabId;
+                const tenseSolved = tense.problems.filter(p => solvedStatus[p.id]).length;
+                const allDone = tenseSolved === tense.problems.length;
+
+                return `
+                    <button onclick="switchTab('${tense.id}')"
+                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-all flex items-center gap-2 border ${
+                            isActive
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+                        }">
+                        <span>${tense.tabLabel}</span>
+                        <span class="px-1.5 py-0.5 rounded-md text-[10px] ${
+                            isActive
+                            ? (allDone ? 'bg-emerald-400 text-emerald-950' : 'bg-white/20 text-white')
+                            : (allDone ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600')
+                        }">${tenseSolved}/${tense.problems.length}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function renderGrammarGuide(tense) {
+            const container = document.getElementById('grammar-guide');
+            container.innerHTML = `
+                <div class="p-4 sm:p-6">
+                    <div class="flex flex-wrap items-center gap-2 mb-3">
+                        <span class="${tense.badgeColor} text-white text-xs font-bold px-2.5 py-1 rounded-lg">${tense.tabLabel}</span>
+                        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">${tense.title}</h2>
+                        <span class="text-xs sm:text-sm font-bold text-slate-500">${tense.subtitle}</span>
+                    </div>
+
+                    <!-- Formula Box -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 sm:p-4 mb-4 text-sm sm:text-base text-center tracking-wide">
+                        <span class="text-[11px] font-bold text-slate-400 uppercase block mb-1">作り方の公式 / Formula</span>
+                        ${tense.formula}
+                    </div>
+
+                    <!-- Friendly Explanation -->
+                    <div class="bg-indigo-50/40 rounded-xl p-4 border border-indigo-100/60">
+                        <h3 class="text-xs font-extrabold text-indigo-700 uppercase tracking-wider mb-2.5 flex items-center gap-1.5">
+                            <i class="fa-solid fa-graduation-cap"></i> やさしい文法ガイド
+                        </h3>
+                        ${tense.easyExplanation}
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderExample(tense) {
+            const ex = tense.example;
+            const container = document.getElementById('example-section');
+            container.innerHTML = `
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="bg-indigo-600 text-white text-[10px] font-extrabold px-2 py-0.5 rounded uppercase">Example</span>
+                    <span class="text-xs font-bold text-indigo-900">例題（まずは音声を聞いてみよう！）</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <!-- Active -->
+                    <div class="bg-white rounded-xl p-3.5 border border-indigo-100 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-[10px] font-bold text-slate-400 uppercase">Active (能動態)</span>
+                            <button onclick="speakText('${ex.activeEn.replace(/'/g, "\\'")}', this)"
+                                class="w-7 h-7 rounded-full bg-indigo-50 text-indigo-600 hover:bg-indigo-100 flex items-center justify-center transition-all" title="音声を聞く">
+                                <i class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                        </div>
+                        <p class="font-bold text-slate-800 text-sm sm:text-base">${ex.activeEn}</p>
+                        <p class="text-xs text-slate-500 mt-1">${ex.activeJa}</p>
+                    </div>
+                    <!-- Passive -->
+                    <div class="bg-white rounded-xl p-3.5 border border-emerald-200 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="text-[10px] font-bold text-emerald-600 uppercase">Passive (受動態)</span>
+                            <button onclick="speakText('${ex.passiveEn.replace(/'/g, "\\'")}', this)"
+                                class="w-7 h-7 rounded-full bg-emerald-50 text-emerald-600 hover:bg-emerald-100 flex items-center justify-center transition-all" title="音声を聞く">
+                                <i class="fa-solid fa-volume-high text-xs"></i>
+                            </button>
+                        </div>
+                        <p class="font-bold text-emerald-800 text-sm sm:text-base">${ex.passiveEn}</p>
+                        <p class="text-xs text-slate-500 mt-1">${ex.passiveJa}</p>
+                    </div>
+                </div>
+                <p class="text-xs font-medium text-indigo-700 mt-3 flex items-center gap-1.5">
+                    <i class="fa-solid fa-comment-dots"></i> ${ex.note}
+                </p>
+            `;
+        }
+
+        function renderProblems(tense) {
+            const container = document.getElementById('problems-container');
+            container.innerHTML = tense.problems.map((p, idx) => {
+                if (!userAnswers[p.id]) userAnswers[p.id] = [];
+                const selectedIndices = userAnswers[p.id];
+                const isSolved = !!solvedStatus[p.id];
+                const isHintVisible = !!showAnswerHint[p.id];
+
+                // Build Answer Area chips
+                const answerChipsHtml = selectedIndices.length === 0
+                    ? `<span class="text-xs sm:text-sm text-slate-400 italic select-none">下の単語ボタンをタップして並び替えよう...</span>`
+                    : selectedIndices.map((chunkIdx, pos) => `
+                        <button onclick="removeChunk('${p.id}', ${pos})"
+                            class="word-chip px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl font-bold text-sm sm:text-base border shadow-sm ${
+                                isSolved
+                                ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
+                                : 'bg-indigo-600 text-white border-indigo-700 hover:bg-indigo-700'
+                            }">
+                            ${p.chunks[chunkIdx]}
+                        </button>
+                    `).join('');
+
+                // Build Bank chips
+                const bankChipsHtml = p.chunks.map((chunk, chunkIdx) => {
+                    const isUsed = selectedIndices.includes(chunkIdx);
+                    return `
+                        <button onclick="addChunk('${p.id}', ${chunkIdx})" ${isUsed ? 'disabled' : ''}
+                            class="word-chip px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-xl font-bold text-sm sm:text-base border ${
+                                isUsed
+                                ? 'bg-slate-100 text-slate-300 border-slate-200 cursor-not-allowed'
+                                : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-400 hover:text-indigo-700 shadow-sm'
+                            }">
+                            ${chunk}
+                        </button>
+                    `;
+                }).join('');
+
+                return `
+                    <article id="card-${p.id}" class="bg-white rounded-2xl border ${isSolved ? 'border-emerald-300 ring-2 ring-emerald-100' : 'border-slate-200'} shadow-sm p-4 sm:p-6 transition-all">
+                        <!-- Header Row -->
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg ${isSolved ? 'bg-emerald-600' : 'bg-slate-800'} text-white text-xs font-extrabold flex items-center justify-center">
+                                    ${isSolved ? '<i class="fa-solid fa-check"></i>' : `Q${idx + 1}`}
+                                </span>
+                                <span class="text-xs font-bold ${isSolved ? 'text-emerald-600' : 'text-slate-500'}">
+                                    ${isSolved ? 'クリア！正解です！' : '能動態を受動態に並び替えよう'}
+                                </span>
+                            </div>
+                            <button onclick="toggleHint('${p.id}')" class="text-xs font-bold text-amber-600 hover:text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg border border-amber-200 flex items-center gap-1">
+                                <i class="fa-regular fa-lightbulb"></i> ヒント
+                            </button>
+                        </div>
+
+                        <!-- Active Sentence Card -->
+                        <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200 mb-4 flex items-start justify-between gap-3">
+                            <div>
+                                <span class="text-[10px] font-bold text-slate-400 uppercase block mb-0.5">Active (元の文)</span>
+                                <p class="font-bold text-slate-900 text-base sm:text-lg">${p.activeEn}</p>
+                                <p class="text-xs sm:text-sm text-slate-600 mt-0.5">${p.activeJa}</p>
+                            </div>
+                            <button onclick="speakText('${p.activeEn.replace(/'/g, "\\'")}', this)"
+                                class="shrink-0 w-10 h-10 rounded-full bg-white border border-slate-200 text-indigo-600 hover:bg-indigo-50 shadow-sm flex items-center justify-center transition-all" title="元の文を聞く">
+                                <i class="fa-solid fa-volume-high"></i>
+                            </button>
+                        </div>
+
+                        <!-- Hint Box (Collapsible) -->
+                        ${isHintVisible ? `
+                            <div class="bg-amber-50 text-amber-900 border border-amber-200 rounded-xl p-3 mb-4 text-xs sm:text-sm flex items-start gap-2">
+                                <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5"></i>
+                                <div><strong>ヒント：</strong>${p.hint}</div>
+                            </div>
+                        ` : ''}
+
+                        <!-- Answer Drop Zone -->
+                        <div class="mb-3">
+                            <div class="flex items-center justify-between mb-1.5">
+                                <span class="text-[10px] font-bold text-indigo-600 uppercase">Your Answer (受動態)</span>
+                                <span class="text-xs text-slate-400">${p.passiveJa}</span>
+                            </div>
+                            <div class="min-h-[58px] p-3 rounded-xl border-2 border-dashed ${isSolved ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-300 bg-slate-50/60'} flex flex-wrap items-center gap-2">
+                                ${answerChipsHtml}
+                                ${p.suffix !== '.' ? `<span class="font-bold text-slate-600 text-sm sm:text-base ml-1">${p.suffix}</span>` : `<span class="font-bold text-slate-400">.</span>`}
+                            </div>
+                        </div>
+
+                        <!-- Word Bank -->
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            ${bankChipsHtml}
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-slate-100">
+                            <div class="flex items-center gap-2">
+                                <button onclick="checkAnswer('${p.id}')"
+                                    class="px-4 py-2 rounded-xl text-sm font-bold text-white bg-indigo-600 hover:bg-indigo-700 shadow-sm transition-all flex items-center gap-1.5">
+                                    <i class="fa-solid fa-check-double"></i> 答え合わせ
+                                </button>
+                                <button onclick="resetProblem('${p.id}')"
+                                    class="px-3.5 py-2 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-all flex items-center gap-1.5">
+                                    <i class="fa-solid fa-rotate-left"></i> リセット
+                                </button>
+                            </div>
+                            <button onclick="speakText('${p.passiveEn.replace(/'/g, "\\'")}', this)"
+                                class="px-3.5 py-2 rounded-xl text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-all flex items-center gap-1.5">
+                                <i class="fa-solid fa-volume-high"></i> 正解の音声を聞く
+                            </button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
+        }
+
+        function renderCurrentView() {
+            const tense = TENSES_DATA.find(t => t.id === currentTabId);
+            renderTabs();
+            renderGrammarGuide(tense);
+            renderExample(tense);
+            renderProblems(tense);
+            updateScoreUI();
+        }
+
+        // ==========================================
+        // INTERACTION HANDLERS
+        // ==========================================
+        function switchTab(tabId) {
+            currentTabId = tabId;
+            renderCurrentView();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function findProblem(problemId) {
+            for (const tense of TENSES_DATA) {
+                const p = tense.problems.find(item => item.id === problemId);
+                if (p) return p;
+            }
+            return null;
+        }
+
+        function addChunk(problemId, chunkIdx) {
+            if (solvedStatus[problemId]) return;
+            if (!userAnswers[problemId]) userAnswers[problemId] = [];
+            if (!userAnswers[problemId].includes(chunkIdx)) {
+                userAnswers[problemId].push(chunkIdx);
+                renderCurrentView();
+            }
+        }
+
+        function removeChunk(problemId, position) {
+            if (solvedStatus[problemId]) return;
+            if (userAnswers[problemId]) {
+                userAnswers[problemId].splice(position, 1);
+                renderCurrentView();
+            }
+        }
+
+        function resetProblem(problemId) {
+            userAnswers[problemId] = [];
+            solvedStatus[problemId] = false;
+            renderCurrentView();
+        }
+
+        function toggleHint(problemId) {
+            showAnswerHint[problemId] = !showAnswerHint[problemId];
+            renderCurrentView();
+        }
+
+        function checkAnswer(problemId) {
+            const p = findProblem(problemId);
+            const selected = (userAnswers[problemId] || []).map(i => p.chunks[i]);
+
+            if (selected.length < p.chunks.length) {
+                showToast('すべての単語を並べてから答え合わせしてね！', 'info');
+                return;
+            }
+
+            const userStr = selected.join(' ').toLowerCase();
+            const validOrders = [p.correctOrder, ...(p.altOrders || [])];
+            const isCorrect = validOrders.some(order => order.join(' ').toLowerCase() === userStr);
+
+            if (isCorrect) {
+                solvedStatus[problemId] = true;
+                renderCurrentView();
+                showToast('正解！よくできました！🎉', 'success');
+                speakText(p.passiveEn);
+            } else {
+                showToast('おしい！もう一度語順を確認してみよう。', 'error');
+            }
+        }
+
+        // ==========================================
+        // INITIALIZATION
+        // ==========================================
+        window.addEventListener('DOMContentLoaded', () => {
+            const slider = document.getElementById('speed-slider');
+            const speedVal = document.getElementById('speed-value');
+
+            slider.addEventListener('input', (e) => {
+                speechRate = parseFloat(e.target.value);
+                speedVal.textContent = `${speechRate.toFixed(1)}x`;
+            });
+
+            renderCurrentView();
+        });
+    </script>
+</body>
+</html>
